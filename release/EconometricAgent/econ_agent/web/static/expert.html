@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>专家研究流程</title>
+<style>
+body{font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;max-width:820px;margin:24px auto;padding:0 16px;color:#1d2430}
+fieldset{border:1px solid #d5dae2;border-radius:10px;margin:0 0 16px;padding:12px 16px}
+label{display:block;margin:8px 0}input,select,textarea{font:inherit;padding:6px;width:100%;box-sizing:border-box}
+button{font:inherit;padding:8px 16px;border-radius:8px;border:1px solid #3b5b92;background:#3b5b92;color:#fff;cursor:pointer}
+button:disabled{opacity:.5}pre{white-space:pre-wrap;background:#f5f7fa;padding:12px;border-radius:8px}.err{color:#b5452f}
+small{color:#5b6676}
+</style></head><body>
+<h1>专家研究流程</h1>
+<p>填写设计 → 检查数据 → 你确认 → 估计 → 审查。数据只留在本机。</p>
+<form id="form">
+<fieldset><legend>1 研究设计</legend>
+<label>研究问题<textarea name="question" rows="2" required></textarea></label>
+<label>数据文件（CSV UTF-8 / .dta / .parquet，20 MiB 以内）<input type="file" name="file" accept=".csv,.dta,.parquet" required></label>
+<label>方法<select name="method">
+<option value="did">交错双重差分</option>
+<option value="fe">双向固定效应（只给关联结论）</option>
+<option value="iv">工具变量两阶段最小二乘</option>
+<option value="rdd">断点回归</option>
+<option value="scm">合成控制</option>
+</select></label>
+<label>个体列<input name="unit" required></label>
+<label>时间列<input name="time" required></label>
+<label>结果变量列<input name="outcome" required></label>
+<label>聚类列（留空则按个体；应选处理分配的层级）<input name="cluster"></label>
+<div data-for="did">
+<label>首次处理期列（从未处理填 0）<input name="first_treat"></label>
+<label>处理后观察期数<input name="horizon" type="number" min="0" max="10" value="2"></label>
+<label>对照组<select name="control_group"><option value="did_never">从未处理组</option><option value="did_notyet">尚未处理组</option></select></label>
+</div>
+<div data-for="fe" hidden>
+<label>核心解释变量列（逗号分隔）<input name="regressors"></label>
+<label>控制变量列（逗号分隔）<input name="controls"></label>
+</div>
+<div data-for="iv" hidden>
+<label>内生解释变量列<input name="endogenous"></label>
+<label>工具变量列（逗号分隔）<input name="instruments"></label>
+<label>控制变量列（逗号分隔）<input name="controls"></label>
+<label>排他性论证（必填：工具变量为什么只通过内生解释变量影响结果）
+<textarea name="exclusion" rows="3" placeholder="数据无法检验这一点。写清工具变量的来源、它与内生变量的关系、以及它为什么不直接影响结果。"></textarea></label>
+<small>本方法不吸收个体与时间固定效应。需要控制时变混杂时，请把相应变量列为控制变量。</small>
+</div>
+<div data-for="rdd" hidden>
+<label>运行变量列<input name="running"></label>
+<label>断点<input name="cutoff" type="number" step="any"></label>
+<label>受处理的一侧<select name="treat_side"><option value="above">断点以上</option><option value="below">断点以下</option></select></label>
+<label>带宽（留空则自动选择）<input name="bandwidth" type="number" step="any" min="0"></label>
+<label>协变量列（逗号分隔，用于检验断点处连续性）<input name="controls"></label>
+<small>运行变量恰好等于断点的观测会被删除：其处理状态无法定义。</small>
+</div>
+<div data-for="scm" hidden>
+<label>处理单位（个体列里的取值）<input name="treated_unit"></label>
+<label>干预时点（时间列里的取值）<input name="intervention"></label>
+<small>需要至少 10 个对照单位和 5 个干预前时期。有缺失值的对照单位会被剔除。</small>
+</div>
+<button type="submit">检查数据</button>
+</fieldset></form>
+<fieldset id="gate" hidden><legend>2 确认设计（确认后锁定）</legend><pre id="summary"></pre><button id="confirm">确认并估计</button></fieldset>
+<fieldset id="result" hidden><legend>3 报告</legend><pre id="report"></pre>
+<p>可选：让主页面配置的模型做三项独立审查。只发送设计和汇总结果，不发送数据行。</p><button id="review">运行模型审查</button></fieldset>
+<p id="status" role="status"></p>
+<script src="/static/expert.js"></script>
+</body></html>

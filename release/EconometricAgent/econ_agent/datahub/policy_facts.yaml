@@ -1,0 +1,186 @@
+# 政策事实卡：已核验的制度事实与规模数据点。
+# 每条事实必须带 source（可核查的公开出处）。agent 回答政策类问题时，时间线只能取自本文件；
+# 未收录的日期一律写 [待核验]，不得凭记忆补。
+# kind: announcement（首次宣布） | launch（落地文件） | param_change（参数调整） | institutional（制度定位变化）
+# stats[].scope 区分口径：announce_cap（公告金额上限） | signed（签约） | disbursed（发放） | intent（意向）
+
+topics:
+  - id: rp_loan
+    name: 股票回购增持再贷款
+    aliases: [回购增持再贷款, 股票回购增持贷款, 回购增持贷款, 增持再贷款]
+
+facts:
+  - id: pf_rp_2024_09_24
+    topic: rp_loan
+    date: 2024-09-24
+    kind: announcement
+    title: 国新办发布会首次宣布创设“股票回购、增持专项再贷款”
+    params:
+      额度: 首期 3000 亿元
+      后续: 潘功胜称“可以再来 3000 亿元，甚至可以再搞第三个 3000 亿元”
+      同批工具: 证券基金保险公司互换便利（首期 5000 亿元）
+    source:
+      title: 国新办“金融支持经济高质量发展”新闻发布会
+      publisher: 国务院新闻办
+      url: http://www.scio.gov.cn/live/2024/34875/index.html
+    quote: 第二项工具是股票回购、增持再贷款。这个工具引导商业银行向上市公司和主要股东提供贷款，用于回购和增持上市公司股票……首期额度是3000亿元。
+
+  - id: pf_rp_2024_10_18
+    topic: rp_loan
+    date: 2024-10-18
+    kind: launch
+    title: 人民银行、金融监管总局、证监会《关于设立股票回购增持再贷款有关事宜的通知》
+    params:
+      额度: 3000 亿元（首期）
+      再贷款利率: 1.75%
+      再贷款期限: 1 年，可视情况展期
+      发放节奏: 按季度发放（每季度第一个月 10 日前申请）
+      支持比例: 按贷款本金的 100% 发放再贷款
+      贷款利率上限: 原则上不超过 2.25%
+      发放机构: 21 家全国性金融机构
+      上市公司条件: 符合《上市公司股份回购规则》第八条，非退市风险警示（非 ST），须披露回购方案
+      主要股东条件: 持股 5% 以上、具备债务履行能力、最近一年无重大违法行为，以集中竞价方式买入，须披露增持计划
+      账户: 单独专用证券账户，“专款专用、封闭运行”，清偿前不得支取现金或对外转账
+      政策定位: 阶段性安排
+    source:
+      title: 关于设立股票回购增持再贷款有关事宜的通知
+      publisher: 中国人民银行
+      url: https://www.pbc.gov.cn/redianzhuanti/118742/5444129/5444142/481faf4556cb42a5b444677b9673ea5c/index.html
+    quote: 再贷款首期总额度3000亿元，年利率1.75%，期限1年，可视情况展期。
+
+  - id: pf_rp_2024_12_06
+    topic: rp_loan
+    date: 2024-12-06
+    kind: param_change
+    title: 股票回购增持贷款规则调整：期限 1 年→3 年，最高融资比例 70%→90%
+    params:
+      贷款期限: 1 年 → 3 年
+      最高融资比例: 70% → 90%（即自有资金比例 30% → 10%）
+      其他: 允许以持有的其他股票质押，鼓励信用方式发放
+    source:
+      title: 股票回购增持贷款规则调整优化（经济参考报）
+      publisher: 新华网
+      url: https://www.news.cn/20241206/d7a728cc11044a90bac52f51ddc3ccc8/c.html
+    quote: 本次调整最核心的内容包括两点，一是股票回购增持贷款期限从1年延长至3年，二是最高融资比例从70%上调至90%。
+
+  - id: pf_rp_2025_05_07
+    topic: rp_loan
+    date: 2025-05-07
+    kind: param_change
+    title: 国新办一揽子金融政策：两项工具额度合并 8000 亿元，再贷款利率 1.75%→1.5%
+    params:
+      额度: 互换便利 5000 亿元与再贷款 3000 亿元合并使用，总额度 8000 亿元
+      再贷款利率: 1.75% → 1.5%（结构性货币政策工具利率统一下调 0.25 个百分点）
+      贷款最长期限: 1 年 → 3 年（再次明确）
+      自有资金比例: 30% → 10%（再次明确）
+      新增支持对象: 中国诚通控股、中国国新控股（拟使用工具资金合计 1800 亿元）
+      汇金: 人民银行向其提供充足再贷款支持
+      互换便利: 参与机构由首批 20 家扩大到 40 家备选池
+    source:
+      title: 国新办“一揽子金融政策支持稳市场稳预期”新闻发布会
+      publisher: 国务院新闻办
+      url: https://www.gov.cn/lianbo/fabu/202505/content_7022773.htm
+    quote: 一是将两项工具总额度8000亿元合并使用……三是回购增持再贷款方面，将贷款最长期限由1年延长到3年，鼓励银行发放信用贷款，将上市公司回购增持股票的自有资金比例要求从30%下降到10%。
+
+  - id: pf_rp_2026_01_19
+    topic: rp_loan
+    date: 2026-01-19
+    kind: param_change
+    title: 结构性货币政策工具利率下调 0.25 个百分点，专项工具利率降至 1.25%
+    params:
+      再贷款利率: 1.5% → 1.25%（各类结构性工具一年期利率）
+      文件: 银发〔2026〕9号（1 月 15 日印发，1 月 19 日起执行）
+    source:
+      title: 2026年第一季度中国货币政策大事记
+      publisher: 中国人民银行
+      url: https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125963/2026081218411076109/index.html
+    quote: 自1月19日起下调再贷款、再贴现利率0.25个百分点……专项结构性货币政策工具利率为1.25%。
+
+  - id: pf_rp_2026_11_02
+    topic: rp_loan
+    date: 2026-11-02
+    kind: institutional
+    title: 两项工具座谈会：股票回购增持再贷款由阶段性安排转为长期制度性安排
+    params:
+      政策定位: 阶段性安排 → 长期制度性安排
+      互换便利余额: 1050 亿元
+    source:
+      title: 央行、金融监管总局、证监会召开支持资本市场两项工具座谈会
+      publisher: 澎湃新闻
+      url: https://thepaper.cn/newsDetail_forward_34389869
+    quote: 会议认为……股票回购增持贷款签约金额约4400亿元，累计发放量超2800亿元。
+
+  - id: pf_rp_2026_11_04
+    topic: rp_loan
+    date: 2026-11-04
+    kind: param_change
+    title: 人民银行加力实施股票回购增持再贷款：利率降至 1%，支持对象新增 5 家系统重要性城商行
+    params:
+      再贷款利率: 1.25% → 1%（下调 0.25 个百分点）
+      支持对象: 21 家全国性银行 + 5 家系统重要性城商行
+      支持比例: 100%
+      期限: 1 年，可根据银行需要展期
+      额度保障: 11 月 2 日座谈会后银行报送额度申请超过 2000 亿元
+    source:
+      title: 中国人民银行加力实施股票回购增持再贷款政策
+      publisher: 新华网
+      url: https://news.cn/fortune/20261104/8e18ecc73f2941ffbd5be19db122b24f/c.html
+    quote: 自2026年11月4日起，下调股票回购增持再贷款利率0.25个百分点至1%。股票回购增持再贷款的支持对象为21家全国性银行和5家系统重要性城商行，支持比例为100%，期限1年，可根据银行需要展期。
+
+stats:
+  - id: st_rp_2025_01_23
+    topic: rp_loan
+    as_of: 2025-01-23
+    scope: intent
+    metric: 达成合作意向 / 公开披露 / 金额上限
+    value: 近 800 家达成合作意向；超 300 家公开披露拟申请；金额上限超 600 亿元；平均利率约 2%
+    source: 国新办发布会，人民银行邹澜（https://www.chinanews.com.cn/cj/2025/01-23/10358515.shtml）
+  - id: st_rp_2025_05_07
+    topic: rp_loan
+    as_of: 2025-05-07
+    scope: announce_cap
+    metric: 公告使用贷款回购增持的公司数与金额
+    value: 超 500 家上市公司、主要股东公告使用贷款；贷款总金额约 3000 亿元
+    source: 国新办发布会，潘功胜（https://www.gov.cn/lianbo/fabu/202505/content_7022773.htm）
+  - id: st_rp_2025_10_09
+    topic: rp_loan
+    as_of: 2025-10-09
+    scope: signed
+    metric: 获贷公司数与金额（Wind 统计）
+    value: 747 家上市公司或重要股东；约 1506.43 亿元；其中 2025 年内 495 家、约 1013.59 亿元
+    source: 腾讯新闻/证券日报（https://news.qq.com/rain/a/20251010A05AFV00）
+  - id: st_rp_2026_03_31
+    topic: rp_loan
+    as_of: 2026-03-31
+    scope: signed_and_disbursed
+    metric: 签约合同金额 / 已发放
+    value: 签约约 3700 亿元；已发放超 1800 亿元
+    source: 2026年第一季度中国货币政策执行报告（https://www.pbc.gov.cn/goutongjiaoliu/113456/113469/2026051118520164705/index.html）
+  - id: st_rp_2026_06_30
+    topic: rp_loan
+    as_of: 2026-06-30
+    scope: signed_and_disbursed
+    metric: 签约合同金额 / 已发放
+    value: 签约超 3900 亿元；已发放超 2100 亿元
+    source: 2026年第二季度中国货币政策执行报告（https://www.pbc.gov.cn/goutongjiaoliu/113456/113469/2026081218034520348/2026081218031050203.pdf）
+  - id: st_rp_2026_10_31
+    topic: rp_loan
+    as_of: 2026-10-31
+    scope: signed_and_disbursed
+    metric: 公告单数 / 申请额度上限 / 累计发放
+    value: 902 家上市公司披露 1110 单；申请贷款额度上限累计约 4400 亿元（含诚通、国新）；累计发放超 2800 亿元
+    source: 证监会披露，转引新浪财经（https://finance.sina.com.cn/money/bank/bank_hydt/2026-11-05/doc-inixsfaa9514437.shtml）
+  - id: st_rp_2025_04_shock
+    topic: rp_loan
+    as_of: 2025-04-30
+    scope: monthly_flow
+    metric: 月度新增（关税冲击月）
+    value: 新增 120 余家披露拟申请；新发放贷款近 320 亿元
+    source: 上海市地方金融监管局转引（https://jrj.sh.gov.cn/SCDT197/20261106/2118f6ff886e4d3bb6b191796a96fcdb.html）
+  - id: st_rp_2026_07_shock
+    topic: rp_loan
+    as_of: 2026-07-31
+    scope: monthly_flow
+    metric: 月度新增（海外科技股波动月）
+    value: 新增近 90 家披露拟申请；新发放超 260 亿元，创 2026 年内新高
+    source: 新浪财经（https://finance.sina.com.cn/money/bank/bank_hydt/2026-11-05/doc-inixsfaa9514437.shtml）

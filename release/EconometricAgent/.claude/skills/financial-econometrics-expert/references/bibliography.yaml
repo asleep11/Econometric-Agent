@@ -1,0 +1,157 @@
+# 文献锚点库：回答中引用文献只能使用本文件中的 key，不得凭记忆编造作者、年份或期刊。
+# 引用写法：`作者（年份）` 后跟 `[bib:key]`。
+# historical_analogues 供第 0 节「历史镜像」使用，每条带 source，只能从这里取。
+
+bibliography:
+  - key: Amihud-2002
+    authors: Amihud
+    year: 2002
+    title: Illiquidity and stock returns — cross-section and time-series effects
+    venue: Journal of Financial Markets
+    why: Amihud 非流动性定义 |r|/成交额
+  - key: Roll-1984
+    authors: Roll
+    year: 1984
+    title: A simple implicit measure of the effective bid-ask spread in an efficient market
+    venue: Journal of Finance
+    why: 收益自协方差型价差估计
+  - key: Kyle-1985
+    authors: Kyle
+    year: 1985
+    title: Continuous auctions and insider trading
+    venue: Econometrica
+    why: 知情交易与价格冲击
+  - key: Glosten-Milgrom-1985
+    authors: Glosten, Milgrom
+    year: 1985
+    title: Bid, ask and transaction prices in a specialist market with heterogeneously informed traders
+    venue: Journal of Financial Economics
+    why: 逆向选择使价差扩大
+  - key: Lesmond-Ogden-Trzcinka-1999
+    authors: Lesmond, Ogden, Trzcinka
+    year: 1999
+    title: A new estimate of transaction costs
+    venue: Review of Financial Studies
+    why: 零收益天数占比作为交易成本代理
+  - key: Corwin-Schultz-2012
+    authors: Corwin, Schultz
+    year: 2012
+    title: A simple way to estimate bid-ask spreads from daily high and low prices
+    venue: Journal of Finance
+    why: 日频高低价价差估计量 cs_spread
+  - key: Abdi-Ranaldo-2017
+    authors: Abdi, Ranaldo
+    year: 2017
+    title: A simple estimation of bid-ask spreads from daily close, high, and low prices
+    venue: Review of Financial Studies
+    why: 日频收盘-高低价价差估计量 ar_spread
+  - key: Hillert-Maug-Obernberger-2016
+    authors: Hillert, Maug, Obernberger
+    year: 2016
+    title: Stock repurchases and liquidity
+    venue: Journal of Financial Economics
+    why: 回购提高流动性，且常在低流动性时使用
+  - key: Barclay-Smith-1988
+    authors: Barclay, Smith
+    year: 1988
+    title: Corporate payout policy — cash dividends versus open-market repurchases
+    venue: Journal of Financial Economics
+    why: 回购公告后价差扩大（逆向选择）
+  - key: Miller-McConnell-1995
+    authors: Miller, McConnell
+    year: 1995
+    title: Open-market share repurchase programs and bid-ask spreads on the NYSE — implications for corporate payout policy
+    venue: Journal of Financial and Quantitative Analysis
+    why: 日内数据下回购公告后价差无显著变化
+  - key: Seyhun-1986
+    authors: Seyhun
+    year: 1986
+    title: Insiders' profits, costs of trading, and market efficiency
+    venue: Journal of Financial Economics
+    why: 内部人交易的超额收益与成本
+  - key: Lakonishok-Lee-2001
+    authors: Lakonishok, Lee
+    year: 2001
+    title: Are insider trades informative?
+    venue: Review of Financial Studies
+    why: 内部人买入的信息含量
+  - key: Cohen-Malloy-Pomorski-2012
+    authors: Cohen, Malloy, Pomorski
+    year: 2012
+    title: Decoding inside information
+    venue: Journal of Finance
+    why: 区分常规与机会型内部人交易
+  - key: Callaway-SantAnna-2021
+    authors: Callaway, Sant'Anna
+    year: 2021
+    title: Difference-in-differences with multiple time periods
+    venue: Journal of Econometrics
+    why: 交错 DiD 的组别-时期 ATT
+  - key: Sun-Abraham-2021
+    authors: Sun, Abraham
+    year: 2021
+    title: Estimating dynamic treatment effects in event studies with heterogeneous treatment effects
+    venue: Journal of Econometrics
+    why: 事件研究加权修正
+  - key: deChaisemartin-DHaultfoeuille-2020
+    authors: de Chaisemartin, D'Haultfoeuille
+    year: 2020
+    title: Two-way fixed effects estimators with heterogeneous treatment effects
+    venue: American Economic Review
+    why: TWFE 在异质处理效应下的偏误
+  - key: Goodman-Bacon-2021
+    authors: Goodman-Bacon
+    year: 2021
+    title: Difference-in-differences with variation in treatment timing
+    venue: Journal of Econometrics
+    why: TWFE 的加权分解
+  - key: Rambachan-Roth-2023
+    authors: Rambachan, Roth
+    year: 2023
+    title: A more credible approach to parallel trends
+    venue: Review of Economic Studies
+    why: HonestDiD 敏感性分析
+  - key: Kolari-Pynnonen-2010
+    authors: Kolari, Pynnonen
+    year: 2010
+    title: Event study testing with cross-sectional correlation of abnormal returns
+    venue: Review of Financial Studies
+    why: 事件窗口重叠/截面相关下的推断
+  - key: Bond-Goldstein-2015
+    authors: Bond, Goldstein
+    year: 2015
+    title: Government intervention and information aggregation by prices
+    venue: Journal of Finance
+    why: 政府买入降低价格的信息含量
+
+historical_analogues:
+  - key: TARP-2008
+    name: 美国 TARP 银行注资
+    period: 2008–2009
+    similarity: 官方信用直接支持金融机构资产负债表
+    difference: 注资对象是银行而非上市公司自身股票，未设定向买股用途
+    source: 美国国会 2008 年《紧急经济稳定法案》(EESA)
+  - key: BOJ-ETF-2010
+    name: 日本央行购买股票 ETF
+    period: 2010–2024
+    similarity: 央行资金直接形成股市买盘
+    difference: 央行直接买指数，不经过银行信贷；工具为 ETF 而非个股回购增持
+    source: 日本银行《金融系统报告》与政策声明
+  - key: CN-national-team-2015
+    name: 2015 年 A 股「国家队」救市
+    period: 2015
+    similarity: 官方资金托底、稳定市场预期
+    difference: 资金直接入市（证金公司等），无定向信贷结构；未要求披露增持计划
+    source: 证监会 2015 年新闻发布会与上市公司公告
+  - key: CN-central-huijin-2024
+    name: 中央汇金增持 ETF
+    period: 2024
+    similarity: 国有资金通过 ETF 入市
+    difference: 资金来源为汇金自身，不是再贷款；标的是宽基 ETF
+    source: 中央汇金公司公告（2024）
+  - key: CN-chengtong-guoxin-2025
+    name: 诚通、国新使用再贷款增持
+    period: 2025–2026
+    similarity: 同一工具下的国有资本运营平台增持，规模 1800 亿元
+    difference: 主体是国有资本运营公司而非上市公司主要股东，标的以央国企为主
+    source: 国新办 2025-05-07 发布会

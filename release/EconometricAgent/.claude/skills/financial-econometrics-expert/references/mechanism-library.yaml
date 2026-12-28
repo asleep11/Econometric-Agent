@@ -1,0 +1,132 @@
+# 机制库：按「工具/事件类型」给出标准传导渠道、符号预测与代表文献。
+# 第 2 节（经济机制与可检验假说）必须至少写 4 条渠道，其中至少 1 条符号与主假说相反，
+# 至少 1 条是机械效应（不依赖行为假设）。文献 key 见 bibliography.yaml。
+
+topics:
+  - id: targeted_buy_side
+    name: 定向买盘 / 回购增持再贷款 / 大股东增持
+    aliases: [回购增持再贷款, 增持, 回购, 定向买盘, 市值管理]
+    estimand_hint: 被支持个股相对未获支持个股的流动性（价差、冲击成本、深度、成交量）
+    scale_prior: >
+      先做量级检查：处理资金 / 基准成交额。若处理资金在月成交额中占比 < 0.1%，
+      市场层面 ATT 先验≈0，只能做个股横截面剂量（贷款额/ADV）。
+    channels:
+      - name: 订单流与深度
+        mechanism: 定向买盘吸收卖压，做市商库存风险下降
+        sign_spread: "-"
+        sign_impact: "-"
+        sign_volume: "执行期+"
+        timing: 放款后数周至数月，暂时
+        refs: [Hillert-Maug-Obernberger-2016, Miller-McConnell-1995]
+      - name: 信号
+        mechanism: 内部人自愿增持传递估值低估的私有信息
+        sign_spread: "?"
+        sign_impact: "?"
+        sign_volume: "公告日+后衰减"
+        timing: 公告日一次性
+        refs: [Seyhun-1986, Lakonishok-Lee-2001, Cohen-Malloy-Pomorski-2012]
+      - name: 逆向选择（反向）
+        mechanism: 知情内部人买入使做市商面临更大的信息不对称
+        sign_spread: "+"
+        sign_impact: "+"
+        sign_volume: "执行期+"
+        timing: 执行期
+        refs: [Glosten-Milgrom-1985, Barclay-Smith-1988]
+      - name: 认证
+        mechanism: 银行"自担风险"审批筛出优质借款人，获批本身是正面信息
+        sign_spread: "-"
+        sign_impact: "-"
+        sign_volume: "弱"
+        timing: 获批/公告日
+        refs: []
+      - name: 流通盘收缩（机械）
+        mechanism: 回购注销或大股东集中增持减少可交易股数
+        sign_spread: "+"
+        sign_impact: "+"
+        sign_volume: "-"
+        timing: 长期
+        refs: []
+      - name: 杠杆与到期（机械）
+        mechanism: 借款增持带来质押平仓风险；1–3 年到期偿还形成未来卖出压力
+        sign_spread: "+"
+        sign_impact: "+"
+        sign_volume: "到期前+"
+        timing: 1–3 年后
+        refs: []
+      - name: 逆周期使用（内生性）
+        mechanism: 工具按压力时点被使用（市场下跌月使用量放大），处理组即受压组
+        sign_spread: "?"
+        sign_impact: "?"
+        sign_volume: "?"
+        timing: 与压力同期
+        refs: []
+    falsification:
+      - 剂量效应：贷款额/ADV 越高，放款后 20–60 日 Amihud 与 CS 价差下降越多；若剂量无关则是信号渠道
+      - 时间形状：公告日跳跃、执行期持续、到期前反转
+      - 价差分叉：深度改善而价差不变或扩大，是订单流与逆向选择并存的指纹
+      - 对照：申请未获批 / 符合条件未申请的匹配组
+
+  - id: state_direct_purchase
+    name: 官方资金直接入市（国家队 / 央行买 ETF / 平准基金）
+    aliases: [国家队, 平准基金, 汇金, 央行买ETF, TARP]
+    estimand_hint: 指数层面流动性、尾部风险与价格信息含量
+    scale_prior: 官方买入占自由流通市值比例决定是否可能影响指数层面流动性
+    channels:
+      - name: 价格支持与尾部风险
+        mechanism: 可预期的托底买盘压缩下行尾部
+        sign_spread: "-"
+        sign_impact: "-"
+        timing: 公告日与执行期
+        refs: [Bond-Goldstein-2015]
+      - name: 价格信息含量下降（反向）
+        mechanism: 政府买入使价格不再反映私人信息
+        sign_spread: "?"
+        timing: 持续干预期
+        refs: [Bond-Goldstein-2015]
+      - name: 预期渠道
+        mechanism: 信号效应一次性重定价
+        sign_spread: "?"
+        timing: 公告日
+        refs: []
+
+  - id: conventional_mp
+    name: 常规货币政策（降准降息 / 政策利率）
+    aliases: [降准, 降息, LPR, 公开市场操作]
+    estimand_hint: 收益率曲线、跨资产溢出、市场流动性
+    scale_prior: 先看是否已被市场预期（期货隐含）
+    channels:
+      - name: 贴现率渠道
+        mechanism: 无风险利率下降抬升估值
+        timing: 公告日
+        refs: []
+      - name: 流动性渠道
+        mechanism: 银行体系准备金增加
+        timing: 数日
+        refs: []
+      - name: 信号渠道（预期）
+        mechanism: 政策立场转向
+        timing: 公告日
+        refs: []
+
+  - id: standard_generic
+    name: 通用事件（政策/公司事件）机制检查表
+    aliases: [通用]
+    estimand_hint: 未分类
+    scale_prior: 处理强度 × 暴露度 = 可检测效应的上界
+    channels:
+      - name: 直接效应
+        mechanism: 处理改变结果变量的边际成本或收益
+        timing: 处理期
+        refs: []
+      - name: 预期/信号
+        mechanism: 事件本身传递信息
+        timing: 公告日
+        refs: []
+      - name: 选择效应（反向）
+        mechanism: 处理对象在事件前已不同
+        timing: 处理前
+        refs: []
+      - name: 机械效应
+        mechanism: 分母/口径/构成变化而非行为变化
+        timing: 长期
+        refs: []

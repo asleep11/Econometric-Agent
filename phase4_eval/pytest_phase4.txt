@@ -1,0 +1,19 @@
+........................................................................ [ 16%]
+........................................................................ [ 32%]
+........................................................................ [ 49%]
+........................................................................ [ 65%]
+........................................................................ [ 82%]
+........................................................................ [ 98%]
+.......                                                                  [100%]
+============================== warnings summary ===============================
+tests/test_autonomous.py::test_real_series_and_replay
+tests/test_autonomous.py::test_original_question_runs_generated_program
+  econ_agent/agent\tools.py:1237: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+    fr=pd.read_csv(snapshot,float_precision="round_trip")
+
+tests/test_autonomous.py::test_real_series_and_replay
+  tests/test_autonomous.py:36: Pandas4Warning: DatetimeIndex.weekday is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_week instead.
+    means=s.pct_change().groupby(s.index.weekday).mean()*100
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+439 passed, 3 warnings in 180.17s (0:03:00)

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Econometric Agent · 金融计量研究对话工作台</title>
+  <link rel="stylesheet" href="/static/styles.css?v=070" />
+</head>
+<body>
+  <div id="fileBanner" class="file-banner hidden">
+    检测到当前通过本地 <code>file://</code> 打开。请双击项目根目录的 <code>start_web.bat</code> 或运行
+    <code>python -m econ_agent serve</code> 后访问 <strong>http://127.0.0.1:8765</strong> 以连接计量引擎。
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">EA</div>
+      <div class="brand-text">
+        <span class="brand-title">Econometric Agent</span>
+        <span class="brand-sub" id="engineMeta">LangGraph · 计量引擎 v0.11.0</span>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="mode-toggle" role="group" aria-label="取数模式">
+        <button id="modeOfflineBtn" class="mode-btn active" type="button" title="仅使用只读快照复算，无需联网">📦 离线快照复算</button>
+        <button id="modeOnlineBtn" class="mode-btn" type="button" title="联网获取股票、债券、期货、宏观、分省数据，核实政策事件，检索中央与地方政府文件">🌐 联网取数</button>
+      </div>
+
+      <div class="model-picker-wrap">
+        <label class="sr-only" for="activeModelSelect">选择模型</label>
+        <select id="activeModelSelect" class="model-select" title="切换当前 Agent 使用的 LLM 接口"></select>
+        <span id="protocolBadge" class="protocol-badge">BUILTIN</span>
+      </div>
+
+      <button id="openIfindBtn" class="btn btn-ghost" type="button">同花顺 iFinD：未连接</button>
+      <a class="btn btn-ghost" href="/static/expert.html" target="_blank" rel="noopener">🎓 专家研究流程</a>
+      <button id="openApiModalBtn" class="btn btn-primary" type="button">⚙️ API 与模型配置</button>
+      <button id="toggleInspectorBtn" class="btn btn-ghost" type="button" title="展开/收起右侧产物检视面板">📑 产物面板</button>
+    </div>
+  </header>
+
+  <!-- Main 3-Column Workspace -->
+  <main class="workspace">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <button id="newChatBtn" class="btn btn-new-chat" type="button">＋ 新建研究对话</button>
+
+      <section class="side-section">
+        <div class="side-title">研究案例</div>
+        <div id="caseList" class="side-list"></div>
+      </section>
+
+      <section class="side-section">
+        <div class="side-title">对话记录</div>
+        <div id="chatList" class="side-list"></div>
+      </section>
+
+      <section class="side-section">
+        <div class="side-title">离线示例</div>
+        <div class="prompt-chips">
+          <button class="prompt-chip" data-prompt="中际旭创 2026-12-18 跌了多少？多少跟大盘有关？相比行业表现如何？能归因于某条新闻吗？">📊 归因分解 + 行业反转</button>
+          <button class="prompt-chip" data-prompt="请预测中际旭创 2026-12-18 的下一交易日的波动率，并对比 GARCH(1,1)、EWMA 和 HAR-r² 样本外表现。">🔮 波动率样本外预测</button>
+          <button class="prompt-chip" data-prompt="请对中际旭创 2026-12-18 运行事件研究与 DID 平行趋势检验，判断能否做新闻因果断言。">⚖️ 公告影响分析</button>
+          <button class="prompt-chip" data-prompt="请用 2026-12-18 的 VAR/SVAR 分析沪深300、申万通信与中际旭创的动态冲击传导和格兰杰因果。">📈 VAR / SVAR 脉冲响应</button>
+          <button class="prompt-chip" data-prompt="请对当前案例执行数据、计算、方法三类规则复核（data/compute/method）。">✅ 三类规则复核</button>
+        </div>
+      </section>
+
+      <section class="side-section">
+        <div class="side-title">日常模式直达（点🌐联网）</div>
+        <div class="prompt-chips">
+          <button class="prompt-chip" data-prompt="今天股市如何？看看核心指数、大盘资金流向、成交量、波动程度和Beta">📊 今天股市全景 + 资金流</button>
+          <button class="prompt-chip" data-prompt="帮我分析贵州茅台 600519 所属行业走势以及相对大盘的 Alpha 和 Beta">🏢 个股行业走势 + Alpha回归</button>
+          <button class="prompt-chip" data-prompt="房价走势如何？请做全国房价数据走势回归，并用多模型对未来做出预测">🏠 全国房价回归 + 多模型预测</button>
+          <button class="prompt-chip" data-prompt="衣服价格波动如何？请判断周期性与趋势性，并用机器学习和时间序列预测">👕 衣服价格波动 + 周期预测</button>
+          <button class="prompt-chip" data-prompt="10年期国债收益率近期走势如何？请判断周期趋势并用多模型预测未来走势">📉 国债收益率 + 多模型预测</button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Center Chat Area -->
+    <section class="chat-pane">
+      <div id="chatMessages" class="chat-messages"></div>
+
+      <!-- Manual Event Input Drawer -->
+      <div id="eventDrawer" class="event-drawer hidden">
+        <div class="event-drawer-head">
+          <span>📅 录入候选公告 / 新闻到当前案例（<code id="eventCaseId">未选择</code>）</span>
+          <button id="closeEventDrawerBtn" class="icon-btn" type="button">✕</button>
+        </div>
+        <div class="event-form-grid">
+          <input id="evTitle" type="text" placeholder="公告或新闻标题（例如：公司发布业绩预告）" />
+          <input id="evTime" type="text" placeholder="首次公开时间：YYYY-MM-DD HH:MM" />
+          <input id="evSource" type="text" placeholder="来源（如：巨潮资讯 / 交易所）" value="手动录入" />
+          <input id="evUrl" type="text" placeholder="原文链接（可选）" />
+        </div>
+        <div class="event-drawer-foot">
+          <span class="hint">规则：T 日 15:00 (Asia/Shanghai) 后公开自动顺延至下一交易日；仅填日期将标为 <code>time_unknown</code>。</span>
+          <button id="submitEventBtn" class="btn btn-primary btn-sm" type="button">保存并重新对齐复核</button>
+        </div>
+        <div id="eventFeedback" class="feedback-line"></div>
+      </div>
+
+      <!-- Composer -->
+      <form id="chatForm" class="composer">
+        <div class="research-bar">
+          <div role="group" aria-label="研究模式" id="modes">
+            <button type="button" data-mode="daily" aria-pressed="true">日常使用</button>
+            <button type="button" data-mode="deep" aria-pressed="false">深度研究 · Proposal</button>
+            <button type="button" data-mode="expert" aria-pressed="false">学术专家</button>
+          </div>
+          <span id="modeNote" aria-live="polite">直观图表+简明结论：大盘全景(指数/资金流/Beta)、个股行业与Alpha、房价(默认全国)/衣着/国债多模型预测</span>
+        </div>
+        <div class="composer-toolbar">
+          <button type="button" id="dataOnly" class="btn btn-ghost" title="按输入框问题取数，无需模型">只取数据</button>
+          <button type="button" id="openIma" class="btn btn-ghost">文献与研究设计</button>
+          <button id="toggleEventDrawerBtn" class="btn-link" type="button">📅 录入候选公告</button>
+          <span id="activeCaseTag" class="composer-tag">当前案例：未选择</span>
+          <span class="composer-hint">选择外部模型后，普通提问会发送给该模型规划</span>
+        </div>
+        <div class="composer-row">
+          <textarea id="chatInput" rows="2" placeholder="直接输入你的经济金融问题，例如：美联储加息如何影响中国国债？"></textarea>
+          <button id="sendBtn" class="btn btn-send" type="submit">发送</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Right Artifact Inspector -->
+    <aside id="inspectorPane" class="inspector-pane">
+      <div class="inspector-header">
+        <div>
+          <div class="inspector-title" id="inspCaseTitle">未选择</div>
+          <div class="inspector-badges" id="inspBadges"></div>
+        </div>
+        <div class="inspector-actions">
+          <button id="runReviewBtn" class="btn btn-ghost btn-sm" type="button" title="重新执行数据/计算/方法三类规则复核">复核</button>
+          <a id="downloadPkgLink" class="btn btn-primary btn-sm" href="#" download>下载复现包</a>
+        </div>
+      </div>
+
+      <div class="inspector-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="report">研究报告</button>
+        <button class="tab-btn" data-tab="sensitivity">敏感性</button>
+        <button class="tab-btn" data-tab="ledger">模型台账</button>
+        <button class="tab-btn" data-tab="checks">数据检查</button>
+        <button class="tab-btn" data-tab="review">规则复核</button>
+        <button class="tab-btn" data-tab="specs">规格/识别</button>
+        <button class="tab-btn" data-tab="figures">图表</button>
+        <button class="tab-btn" data-tab="extended">扩展模型</button>
+      </div>
+
+      <div id="inspectorBody" class="inspector-body"></div>
+    </aside>
+  </main>
+
+  <!-- API & Model Manager Modal -->
+  <div id="apiModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="apiModalTitle">API 与模型接口管理</h2>
+          <p class="modal-sub">支持接入任意兼容 OpenAI / Anthropic / Google Gemini 协议的模型接口或本机 Ollama；API Key 仅保存在本机浏览器 <code>localStorage</code>，通过本地服务转发以规避 CORS。</p>
+        </div>
+        <button id="closeApiModalBtn" class="icon-btn" type="button">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="preset-label">快速选择预设供应商：</div>
+        <div id="presetChips" class="preset-chips"></div>
+
+        <div class="api-form">
+          <input id="cfgId" type="hidden" />
+          <div class="form-row-2">
+            <label>
+              <span>配置名称</span>
+              <input id="cfgName" type="text" placeholder="如：DeepSeek V3 / 公司网关" />
+            </label>
+            <label>
+              <span>接口协议</span>
+              <select id="cfgProtocol">
+                <option value="openai">OpenAI 兼容 (/chat/completions)</option>
+                <option value="anthropic">Anthropic 原生 (/v1/messages)</option>
+                <option value="gemini">Google Gemini 原生 (generateContent)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="form-row-2">
+            <label>
+              <span>API Base URL</span>
+              <input id="cfgBaseUrl" type="url" placeholder="https://api.deepseek.com/v1" />
+            </label>
+            <label>
+              <span>API Key（本地 Ollama 可留空）</span>
+              <div class="secret-input">
+                <input id="cfgApiKey" type="password" placeholder="sk-..." autocomplete="off" />
+                <button id="toggleKeyBtn" class="btn-inline" type="button">显示</button>
+              </div>
+            </label>
+          </div>
+
+          <div class="form-row-model">
+            <label class="grow">
+              <span>模型名称（Model ID）</span>
+              <input id="cfgModel" type="text" list="remoteModelsDatalist" placeholder="如：deepseek-chat / gpt-4o / qwen-plus" />
+              <datalist id="remoteModelsDatalist"></datalist>
+            </label>
+            <button id="fetchModelsBtn" class="btn btn-ghost btn-align" type="button">🔄 获取模型列表</button>
+            <label class="temp-box">
+              <span>Temperature</span>
+              <input id="cfgTemp" type="number" step="0.1" min="0" max="2" value="0.2" />
+            </label>
+          </div>
+
+          <label>
+            <span>自定义请求头 JSON（可选，如中转站额外 Header）</span>
+            <input id="cfgHeaders" type="text" placeholder='{"X-Custom-Header": "value"}' />
+          </label>
+
+          <div class="api-form-actions">
+            <button id="testApiBtn" class="btn btn-ghost" type="button">🔌 测试连通性</button>
+            <button id="resetApiFormBtn" class="btn btn-ghost" type="button">清空表单</button>
+            <button id="saveApiBtn" class="btn btn-primary" type="button">💾 保存并设为当前模型</button>
+          </div>
+          <div id="apiTestFeedback" class="feedback-box hidden"></div>
+        </div>
+
+        <div class="saved-section">
+          <div class="saved-section-head">
+            <div>
+              <div class="preset-label">已保存的模型接口</div>
+              <div id="bundledStatusText" class="bundled-hint">默认仅存当前浏览器；如需连同 API 配置一起压缩打包，可点击右侧按钮写入项目文件。</div>
+            </div>
+            <div class="saved-btns">
+              <button id="exportBundledBtn" class="btn btn-ghost btn-sm" type="button" title="将已保存的模型与 API Key 写入 config/bundled_models.json，压缩打包后在其他电脑解压即自动生效">📦 写入随包配置</button>
+              <button id="clearBundledBtn" class="btn btn-ghost btn-sm" type="button" title="删除项目内的 config/bundled_models.json，确保分享包不含密钥">🧹 清除随包配置</button>
+            </div>
+          </div>
+          <div id="savedModelsList" class="saved-models-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="imaBox" aria-labelledby="imaTitle">
+    <form id="imaForm" autocomplete="off">
+      <button id="imaClose" class="btn btn-ghost" style="float:right" type="button">关闭</button>
+      <small>ima　/　文献与行业研究</small>
+      <h2 id="imaTitle">文献检索与研究设计</h2>
+      <section id="panelSetup" hidden>
+        <div class="panel-start">
+          <b>先试一次 · 模拟政策分两批落地</b>
+          <p>90 个单位，9 期。已知当期效应为 2，随后两期为 2.5 和 3。</p>
+          <button type="button" id="panelDemo" class="btn btn-primary">运行离线示例</button>　
+          <a href="/static/demo_panel.csv" download>下载 CSV 模板</a>
+        </div>
+        <h3>使用自己的面板</h3>
+        <input type="file" id="panelCSV" accept="text/csv,.csv">
+        <p>UTF-8 CSV，每行一个单位的一期观察，最多 3 MiB。只保留以下四列。</p>
+        <dl class="panel-keys"><dt>unit</dt><dd>处理分配单位的唯一编号</dd><dt>period</dt><dd>连续正整数期次，例如 2018 至 2025</dd><dt>first_treat</dt><dd>首次生效期，同一单位各行填相同值，从未处理填 0</dd><dt>outcome</dt><dd>数值型结果变量，单位自行保持一致</dd></dl>
+        <div class="panel-select">
+          <label>对照组与审查<select id="panelMethod">
+            <option value="did_never">离线 · 从未处理组</option>
+            <option value="did_notyet">离线 · 尚未处理组</option>
+            <option value="reviewed">按论文方案和审稿结果执行</option>
+          </select></label>
+          <label>估计至第几期（当期为 0）<input id="panelH" type="number" min="0" max="10" step="1" value="2"></label>
+        </div>
+        <p id="panelInfo"></p>
+      </section>
+      <p>使用 ima 时单独联网查库。行情按顶部模式运行。关闭窗口即清空凭证。</p>
+      <div class="imaGrid">
+        <label><input type="checkbox" name="source" value="cn" checked> 经济研究期刊-合集</label>
+        <label><input type="checkbox" name="source" value="en" checked> 英文顶刊完整论文</label>
+        <label><input type="checkbox" name="source" value="bank"> 八大顶级投行研报 VIP</label>
+        <label><input type="checkbox" name="source" value="semi"> SemiAnalysis 研报库</label>
+        <label>手动检索词<input type="text" id="imaQuery" maxlength="100" placeholder="例如 双重差分" required></label>
+        <label>英文词（选填）<input type="text" id="imaEnglish" maxlength="100" placeholder="Difference-in-differences"></label>
+        <label>Client ID<input type="password" autocomplete="off" id="imaId" placeholder="查中英文刊物已本机配置可留空"></label>
+        <label>API Key<input type="password" autocomplete="off" id="imaKey" placeholder="查中英文刊物已本机配置可留空"></label>
+      </div>
+      <div id="proposalIma" hidden>
+        <label>按库名搜索（选填）<input type="text" id="imaFilter" maxlength="100" placeholder="例如 经济研究"></label>
+        <button type="button" id="imaNext" hidden>加载下一页</button>
+        <button id="imaCheck" type="button" class="btn btn-ghost">连接并列出我的知识库</button>
+        <select id="imaLibrary"><option value="">使用上方勾选的知识库</option></select>
+        <details id="imaMap"><summary>字段诊断与手动匹配 · 0.11.2</summary>
+        <p id="imaFields" style="overflow-wrap:anywhere"></p>
+        <label>库 ID 字段<select id="imaIdPath"></select></label>
+        <label>库名字段<select id="imaNamePath"></select></label>
+        <button type="button" id="imaApply">重新匹配</button>
+        <p>选择库 ID 字段后可留空库名字段。请勿选择用户、文件或文件夹 ID。</p>
+        <label>已知库 ID 可直接填入，优先于下拉选择<input id="imaDirectId" maxlength="512" autocomplete="off"></label>
+        </details>
+        <p id="imaState" aria-live="polite"></p>
+        <p>检索 0.11.4 · 选择个人库后只查该库。起草时每种语言可用 | 分隔最多 3 个备选词，前一个无结果时才换词。仅手动检索请用单个词。可填写中英文检索词，中文留空时模型生成检索词，每种语言最多尝试 3 个。若无候选，检索词会显示在本地对话中。授权后最多发送两篇文献的标题和六段原文给所选模型，进行起草与复审。共两至三次模型调用。草稿和引用会保存在本机对话中。</p>
+      </div>
+      <div class="paper-control">
+        <label><input id="readPapers" type="checkbox"> <b>提取论文原文</b> · 最多两篇</label>
+        <p>选中后尝试从期刊库读取 PDF。也可以直接上传本机 PDF，跳过 ima 检索，无需填写 ima 凭证。</p>
+        <input id="localPapers" type="file" accept=".pdf,application/pdf" multiple>
+        <p id="paperHint">每篇不超过 12 MiB，支持可复制文字的 PDF。</p>
+        <label><input id="designOnly" type="checkbox"> 只做研究设计，跳过个股计算</label><br>
+        <label><input id="paperConsent" type="checkbox" disabled> <b>本轮允许模型比较方案并复核</b></label>
+        <p id="paperModel"></p>
+        <small>仅发送研究问题、任务、最多六段原文及本轮设计与意见。复核使用同一模型的新对话。最多四次调用，可能产生费用。</small>
+      </div>
+      <div class="imaAuto">
+        <label for="researchQuestion"><b>本次研究问题</b></label>
+        <textarea id="researchQuestion" rows="2" placeholder="直接输入你的经济金融问题，例如：美联储加息如何影响中国国债？"></textarea>
+        <p id="automaticHint">自动按任务生成中英文检索词，忽略手动检索词。只授权这一轮联网查文献。分析仍使用当前行情和模型设置。</p>
+        <button class="btn btn-primary" id="imaAuto" type="button">检索并分析</button>
+      </div>
+      <button class="btn btn-ghost" id="imaGo">仅手动检索</button>　<a href="https://ima.qq.com/agent-interface" target="_blank" rel="noopener noreferrer">管理 ima 凭证</a>
+      <p>英文词用于英文顶刊和 SemiAnalysis，留空时使用主检索词。每库最多展示 6 条标题和片段，引用前请核对原文。</p>
+      <div id="imaResult" aria-live="polite"></div>
+    </form>
+  </dialog>
+  <dialog id="dataDialog" style="width:min(660px,92vw);max-height:78vh;border:1px solid #bccbd9;border-radius:14px;padding:22px">
+    <button type="button" id="closeData" class="btn btn-ghost" style="float:right">关闭</button>
+    <h3>研究数据 · 0.13.0</h3>
+    <p>本次只取数据，不调用语言模型。数据包保存在本机 hub_runs/public_data 中。</p>
+    <div id="dataReport" style="white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere"></div>
+    <a id="downloadData" hidden download>下载 CSV 和来源清单（ZIP）</a>
+  </dialog>
+  <script src="/static/ima.js?v=112"></script>
+  <!-- Image Lightbox -->
+  <div id="lightbox" class="lightbox hidden">
+    <img id="lightboxImg" src="" alt="图表预览" />
+  </div>
+
+  <script src="/static/app.js?v=130"></script>
+  <dialog id="ifindDialog" style="max-width:420px;border:1px solid #ccc;border-radius:12px;padding:20px">
+    <form id="ifindForm" autocomplete="off">
+      <h3 style="margin-top:0">接入我的 iFinD 账户</h3>
+      <p>在 iFinD 网页版超级命令的“账号详情”里复制 refresh_token。它只保存在本机服务的内存中，重启后需要重新填写。</p>
+      <input id="ifindToken" type="password" placeholder="refresh_token" autocomplete="off" style="width:100%;box-sizing:border-box;padding:8px" />
+      <p id="ifindMsg" role="status"></p>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" id="ifindDisconnect" class="btn btn-ghost">断开</button>
+        <button type="button" id="ifindClose" class="btn btn-ghost">关闭</button>
+        <button type="submit" class="btn btn-primary">连接</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="/static/ifind.js"></script>
+</body>
+</html>

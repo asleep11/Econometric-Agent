@@ -1,0 +1,15 @@
+* text=auto
+release/EconometricAgent/examples/CSI500.csv -text
+release/EconometricAgent/econ_agent/** -text
+release/EconometricAgent/.claude/** -text
+release/EconometricAgent/.agents/** -text
+release/EconometricAgent/tests/** -text
+release/EconometricAgent/CLAUDE.md -text
+phase4_eval/eval_pipeline.py -text
+phase4_eval/benchmark/scoring_rubric.json -text
+*.png binary
+
+
+phase4_eval/public_changes.json -text
+tools/verify_results.py text eol=lf
+*.bat text eol=crlf

@@ -2,7 +2,7 @@
 
 **把一句金融问题变成一份可以复查的研究结果。** 模型负责理解问题和选择工具，Python 负责计算。你可以沿着数据来源、样本口径和估计记录，追溯一项结论是怎样得到的。
 
-[使用手册](USER_GUIDE.md) · [设计参考与方法来源](REFERENCES.md) · [完整评测报告](EVALUATION.md) · [应用源码](release/EconometricAgent) · [100 道题](tools/questions_only.md)
+**[下载完整项目 ZIP](https://github.com/asleep11/Econometric-Agent/raw/refs/heads/main/Econometric-Agent-v0.13.0.zip)** · [使用手册](USER_GUIDE.md) · [源码导读](SOURCE.md) · [设计参考与方法来源](REFERENCES.md) · [完整评测报告](EVALUATION.md) · [应用源码](release/EconometricAgent) · [100 道题](tools/questions_only.md)
 
 ## 先试一道题
 
@@ -39,6 +39,8 @@ py -3.12 -m venv .venv
 Set-Location release\EconometricAgent
 ..\..\.venv\Scripts\python.exe -m econ_agent serve --host 127.0.0.1 --port 8765 --project-root .
 ```
+
+使用 git clone 下载完整仓库时，Windows 也可以在仓库根目录执行 `python quickstart.py --web`，它会先进行离线检查，再启动网页版。
 
 打开 [本机页面](http://127.0.0.1:8765)，选择「API 与模型配置」，填写自己的模型配置。也可双击 [start_web.bat](release/EconometricAgent/start_web.bat) 启动。macOS、Linux、OpenBB、IMA 和疑难排查见[使用手册](USER_GUIDE.md)。
 

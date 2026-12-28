@@ -1,0 +1,206 @@
+# Open-Source Financial Econometrics Method & Variable Catalog
+# Designed for Agent Expert Mode matching (Query Class -> Tier 1/2/3 Methods -> Audited Backends)
+version: "1.0.0"
+
+# ============================================================================
+# 1. External Open-Source Method Libraries (Agent-Discoverable / Wrappable)
+# ============================================================================
+open_source_ecosystems:
+  agent_native_registry:
+    - name: StatsPAI
+      repo: https://github.com/brycewang-stanford/StatsPAI
+      license: MIT
+      why_for_agent: >
+        Agent-native Python econometrics & causal inference library (390+ functions)
+        with self-describing discovery APIs: list_functions(), describe_function(),
+        and function_schema(). Covers OLS, IV, Callaway-Sant'Anna, Sun-Abraham,
+        HonestDiD, RDD, PSM, SCM, DML, Causal Forest.
+  core_python_backends:
+    - name: pyfixest
+      repo: https://github.com/py-econometrics/pyfixest
+      scope: [HDFE_OLS, IV, GLM, Sun_Abraham, Did2s, Local_Projections, Wild_Cluster_Bootstrap, Multiple_Testing]
+    - name: linearmodels
+      repo: https://github.com/bashtage/linearmodels
+      scope: [PanelOLS, FamaMacBeth, IV2SLS, IVGMM, SUR]
+    - name: arch
+      repo: https://github.com/bashtage/arch
+      scope: [GARCH, EGARCH, GJR_GARCH, HARX, UnitRoot, Bootstrap]
+    - name: doubleml
+      repo: https://github.com/DoubleML/doubleml-for-py
+      scope: [DML_PLR, DML_IRM, DML_IV, Debiased_ML]
+    - name: econml
+      repo: https://github.com/py-why/EconML
+      scope: [CausalForestDML, OrthoForest, MetaLearners, CATE]
+    - name: ipca
+      repo: https://github.com/bkelly-lab/ipca
+      scope: [Instrumented_PCA, Dynamic_Factor_Asset_Pricing]
+    - name: pysyncon
+      repo: https://github.com/sdfordham/pysyncon
+      scope: [Synthetic_Control, Penalized_SC]
+  core_r_backends:
+    - name: fixest
+      scope: [feols, sunab, IV, multiway_clustering]
+    - name: did
+      scope: [Callaway_SantAnna_att_gt, aggte]
+    - name: HonestDiD
+      scope: [Rambachan_Roth_sensitivity]
+    - name: synthdid
+      scope: [Synthetic_DiD]
+    - name: highfrequency
+      scope: [Realized_Volatility, Bipower_Variation, Jump_Decomposition, HAR_RV]
+    - name: rugarch
+      scope: [GARCH_family, VaR_backtest]
+  open_skill_catalogs:
+    - name: pedrohcgs/claude-code-my-workflow
+      focus: Academic multi-agent orchestrator, qualification ledger, verification ladder
+    - name: GangPan94/barrios-skills
+      focus: Empirical finance & accounting skills (pyfixest, WRDS/CRSP/Compustat, EDGAR)
+    - name: JonasWeinert/EconAgentSkills
+      focus: Modern DiD/IV/RDD routing SKILL.md + reference.md patterns
+    - name: hanlulong/awesome-ai-for-economists
+      focus: Curated directory of econ AI tools, MCP servers, and skills
+
+# ============================================================================
+# 2. Controlled Financial Variable Construction Library (construct_variables)
+#    Heavy lifting runs in audited pandas/numpy service, NOT bare Monty sandbox
+# ============================================================================
+standard_variables:
+  amihud_illiq:
+    name: Amihud Illiquidity Ratio
+    formula: "mean(|r_t| / dollar_volume_t) over rolling window W (e.g., 20d/60d)"
+    required_raw_fields: [close, return, amount]
+    akshare_source_hint: "stock_zh_a_hist_em (成交额); index_zh_daily_sina lacks amount (has volume only)"
+    caveat: "Log-transform or winsorize at 1%/99% due to extreme right skew."
+  turnover:
+    name: Share Turnover Rate
+    formula: "volume / float_shares (or directly from exchange turnover field)"
+    required_raw_fields: [turnover_rate]
+    akshare_source_hint: "stock_zh_a_hist_em (换手率)"
+    caveat: "Distinguish free-float turnover vs total-share turnover in A-shares."
+  realized_vol:
+    name: Realized Volatility (Daily / Rolling)
+    formula: "sqrt(sum(r_i^2)) intraday, or rolling std(r_t) * sqrt(252)"
+    required_raw_fields: [close, return]
+    akshare_source_hint: "index_zh_daily_sina / stock_zh_a_hist_em"
+    caveat: "Daily rolling std is a coarse proxy; intraday 5-min returns needed for true RV & jump split."
+  hl_spread_proxy:
+    name: High-Low / Intraday Amplitude Spread Proxy (Corwin-Schultz / Parkinson)
+    formula: "(high - low) / ((high + low)/2) or Corwin-Schultz (2012) 2-day HL estimator"
+    required_raw_fields: [high, low, close]
+    akshare_source_hint: "stock_zh_a_hist_em (最高/最低/振幅); index_zh_daily_sina (high/low)"
+    caveat: "Captures both bid-ask spread and intraday volatility; set negative CS estimates to 0."
+  size_ln_mv:
+    name: Firm Size (Log Market Cap)
+    formula: "ln(price * shares_outstanding)"
+    required_raw_fields: [market_cap]
+    caveat: "Lag by 1 period (or June t for Fama-French alignment) to prevent look-ahead bias."
+  bm_ratio:
+    name: Book-to-Market Ratio
+    formula: "book_equity / market_cap"
+    required_raw_fields: [book_equity, market_cap, report_publish_date]
+    caveat: "Align strictly by financial statement announcement date, NOT fiscal period end."
+  cf_constraint:
+    name: Financial / Cash-Flow Constraint Index (KZ / WW / SA)
+    formula: "SA = -0.737*Size + 0.043*Size^2 - 0.040*Age (Hadlock-Pierce)"
+    required_raw_fields: [total_assets, firm_age]
+    caveat: "SA index avoids endogenous leverage/cash-flow components present in KZ."
+
+# ============================================================================
+# 3. Query-Class to Method-Spectrum Matching Table
+# ============================================================================
+method_matching:
+  C1_CAUSAL_EVENT:
+    tier1_baseline:
+      - method: TWFE DiD & Event Study
+        backends: ["pyfixest.feols", "linearmodels.PanelOLS", "R: fixest::feols"]
+        required_vars: [outcome, unit_id, time_id, treat_indicator, post_indicator]
+        key_pitfall: "Biased under staggered adoption with heterogeneous/dynamic treatment effects."
+    tier2_frontier:
+      - method: Callaway–Sant'Anna (2021) Group-Time ATT
+        backends: ["StatsPAI", "Python: csdid", "R: did::att_gt"]
+        required_vars: [outcome, unit_id, time_id, first_treat_period]
+        assumptions: ["Conditional parallel trends", "No anticipation", "Overlap"]
+        falsification: ["Pre-trend joint Wald test", "HonestDiD sensitivity (Rambachan-Roth)"]
+      - method: Sun–Abraham (2021) Interaction-Weighted Estimator
+        backends: ["pyfixest.event_study(estimator='saturated')", "R: fixest::sunab"]
+        required_vars: [outcome, unit_id, time_id, cohort, relative_time]
+      - method: Synthetic Difference-in-Differences (SDID)
+        backends: ["R: synthdid", "Python: pysyncon / synthdid"]
+        required_vars: [balanced_panel_outcome, unit_id, time_id, treat_indicator]
+        when_to_prefer: "Few treated units or imperfect pre-treatment parallel trends."
+    tier3_alternative:
+      - method: Continuous-Treatment / Exposure-Intensity DiD + Oster Sensitivity
+        when_to_prefer: "Policy hits the whole market simultaneously (no clean zero-exposure control group), e.g., macro liquidity/refinancing facility where firms differ in pre-policy exposure."
+        assumptions: ["Exogenous pre-policy exposure", "Strong parallel trends across dose"]
+
+  C2_ASSET_PRICING:
+    tier1_baseline:
+      - method: Fama–MacBeth Two-Pass Cross-Sectional Regression
+        backends: ["linearmodels.FamaMacBeth"]
+        required_vars: [excess_return, firm_id, date, factor_betas_or_characteristics]
+        key_pitfall: "Errors-in-variables in generated betas; needs Shanken correction & Newey-West SE."
+    tier2_frontier:
+      - method: Instrumented PCA (IPCA, Kelly-Pruitt-Su 2019)
+        backends: ["Python: ipca"]
+        required_vars: [excess_return, panel_characteristics]
+        when_to_prefer: "High-dimensional time-varying factor loadings from firm characteristics."
+      - method: Double / Debiased Machine Learning (DML) for Characteristics
+        backends: ["doubleml", "econml", "StatsPAI"]
+        required_vars: [excess_return, target_characteristic, high_dim_controls]
+        when_to_prefer: "Isolating marginal pricing power of one signal controlling nonlinearly for Factor Zoo."
+    tier3_alternative:
+      - method: GMM Stochastic Discount Factor (SDF) + Multiple-Testing Gate
+        backends: ["linearmodels.IVGMM", "pyfixest multiple testing"]
+        falsification: ["Harvey-Liu-Zhu t-stat > 3.0", "Romano-Wolf stepdown", "OOS Sharpe & R^2"]
+
+  C3_VOL_MICRO:
+    tier1_baseline:
+      - method: GARCH(1,1) / GJR-GARCH / EGARCH
+        backends: ["Python: arch.arch_model", "R: rugarch"]
+        required_vars: [return_series]
+        key_pitfall: "Slow reaction to sudden regime shifts; ignores intraday information."
+    tier2_frontier:
+      - method: HAR-RV (Corsi 2009) + Bipower Variation Jump Decomposition
+        backends: ["Python: arch (HARX)", "R: highfrequency"]
+        required_vars: [realized_vol_daily, realized_vol_weekly, realized_vol_monthly, jump_component]
+        when_to_prefer: "Long-memory volatility forecasting & separating continuous vs jump risk."
+      - method: Liquidity & Spread Regressions (Amihud + Corwin-Schultz HL Proxy)
+        backends: ["construct_variables + pyfixest.feols"]
+        required_vars: [amihud_illiq, turnover, hl_spread_proxy]
+    tier3_alternative:
+      - method: Quantile Regression / CAViaR / Expected Shortfall
+        backends: ["pyfixest.quantreg", "statsmodels.QuantReg"]
+        when_to_prefer: "Tail risk and asymmetric downside liquidity spirals matter more than mean variance."
+
+  C4_MACRO_SPILLOVER:
+    tier1_baseline:
+      - method: Local Projections (Jordà 2005) / SVAR
+        backends: ["pyfixest (LP)", "statsmodels.VAR"]
+        required_vars: [target_series, shock_series, macro_controls]
+        key_pitfall: "Raw policy announcements are endogenous to market stress (timing endogeneity)."
+    tier2_frontier:
+      - method: High-Frequency Identification (HFI) / External-IV Local Projections (LP-IV)
+        backends: ["linearmodels.IV2SLS", "pyfixest IV"]
+        required_vars: [target_series, policy_rate_or_facility, hf_surprise_iv]
+      - method: Granular Instrumental Variables (GIV, Gabaix-Koijen) / Shift-Share (Bartik) IV
+        backends: ["linearmodels.IV2SLS", "pyfixest IV"]
+        required_vars: [entity_weights, idiosyncratic_shocks, aggregate_outcome]
+    tier3_alternative:
+      - method: Diebold–Yilmaz Spillover Index / Time-Varying Parameter VAR
+        when_to_prefer: "Measuring directional connectedness across markets without a clean external IV."
+
+  C5_STRUCTURAL_MECH:
+    tier1_baseline:
+      - method: Interaction-Term Heterogeneity / Subsample Split (with HDFE)
+        backends: ["pyfixest.feols"]
+        required_vars: [outcome, treatment, mechanism_moderator, controls]
+    tier2_frontier:
+      - method: Causal Forests / OrthoForest (CATE Estimation)
+        backends: ["econml.CausalForestDML", "StatsPAI"]
+        required_vars: [outcome, treatment, high_dim_moderators]
+      - method: Gelbach (2016) Mediation / Decomposition
+        backends: ["pyfixest.decompose"]
+    tier3_alternative:
+      - method: Structural Estimation (SMM / GMM)
+        backends: ["linearmodels.IVGMM", "scipy.optimize"]
+        when_to_prefer: "Policy counterfactuals out-of-sample where Lucas critique invalidates reduced form."

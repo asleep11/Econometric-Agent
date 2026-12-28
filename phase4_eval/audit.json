@@ -1,0 +1,49 @@
+{
+  "frozen": "2026-12-27T16:17:56.116327+08:00",
+  "files": 187,
+  "manifest_sha256": "cf52eb46cb5c3e78eabc77bd07df1c55be85c426b4b60b5c137eab399d60ba33",
+  "records": {
+    "Train_round3": {
+      "total": 50,
+      "matched_trace": 49,
+      "status": {
+        "complete": 37,
+        "unverified": 12,
+        "timeout": 1
+      }
+    },
+    "Baseline_Raw": {
+      "total": 50,
+      "matched_trace": 0,
+      "status": {
+        "complete": 50
+      }
+    },
+    "Agent_Ablated": {
+      "total": 50,
+      "matched_trace": 50,
+      "status": {
+        "unverified": 12,
+        "complete": 38
+      }
+    },
+    "Agent_Full": {
+      "total": 50,
+      "matched_trace": 49,
+      "status": {
+        "complete": 38,
+        "unverified": 11,
+        "timeout": 1
+      }
+    }
+  },
+  "exported": 100,
+  "split": {
+    "train": 50,
+    "test": 50
+  },
+  "reference_truncation": [
+    "G08_Q5"
+  ],
+  "candidate_truncation": []
+}

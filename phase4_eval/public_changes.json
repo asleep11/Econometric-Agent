@@ -1,0 +1,7 @@
+{
+  "description": "两处公开版隐私调整。期刊库由本机配置，测试使用虚构标识。原评测清单单独保留。",
+  "sha256": {
+    "release/EconometricAgent/econ_agent/agent/ima.py": "8a161934598292fb6531e942b08cc7b4cfb2023bb19a07e70ce0eb8413b0ce21",
+    "release/EconometricAgent/tests/test_expert_upgrade.py": "df2aa37c441c6a3096e3eb9d3b319900113d45e5e654f6c4357caace933283aa"
+  }
+}

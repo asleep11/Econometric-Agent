@@ -1,0 +1,6 @@
+openbb==5.0.0
+openbb-equity==2.0.0
+openbb-index==2.0.0
+openbb-yfinance==2.1.0
+akshare>=1.20.80
+yfinance>=0.2.50

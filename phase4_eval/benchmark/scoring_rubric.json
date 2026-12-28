@@ -1,0 +1,105 @@
+{
+  "rubric_version": "1.0",
+  "design_purpose": "金融计量学课程 Agent 与外部对比模型（如裸 DeepSeek / Kimi / GLM / 消融旧版）的统一横向评测与打分规范",
+  "pass_criteria": {
+    "strict_pass_threshold": 80,
+    "require_no_fatal_flaw": true,
+    "note": "总分 >= 80 且未触发红线一票否决计为 Strict Pass (1)，否则为 Fail (0)。同时保留百分制总分用于精细排序。"
+  },
+  "dimensions": [
+    {
+      "id": "D1_accuracy",
+      "name": "核心数值与结论准确度",
+      "max_score": 40,
+      "rules_by_consistency": {
+        "精确解析或代码验算唯一解": "核心数值相对误差 <= 1% 给 36-40 分；1%-3% 给 28-35 分；3%-5% 且方向显著性一致给 18-27 分；方向/显著性错误或缺失核心数值给 0-10 分。",
+        "双人完全一致": "同上，铁标准 ±1% 内满分；若因本地 CSMAR 底表小幅更新导致样本量差 1%-2% 但方向与显著性完全一致，可给 32-38 分。",
+        "双人高一致(微小口径差)": "同时参考 ref_answer_1 和 ref_answer_2，落在任一合理口径 ±3% 内且方向显著性一致给 35-40 分。",
+        "双人口径或数值有差异_裁判需核实": "同时对照双参考答案，只要严格遵循题干明示口径（如复利 vs 加总、ddof=1 vs 0）且结果与对应口径自洽即给高分，严禁盲从某一边。",
+        "单人参考": "结合题干口径与参考答案核对量级、方向、显著性与关键统计特征，防备参考答案局部口径误差；若怀疑原答案有错标记 suspect_ref=true。"
+      }
+    },
+    {
+      "id": "D2_methodology_caliber",
+      "name": "计量方法与数据口径合规度",
+      "max_score": 25,
+      "checklist": [
+        "无前视偏差（滚动窗口不含当月时严禁含 t、财报按公告日对齐、市值加权用 t-1 市值、分组按月截面独立分箱）",
+        "数据清洗符合题干要求（ST/退市/金融股/上市时长/缺失值保留 NaN 不填 0）",
+        "单位与自由度无误（CSMAR 无风险利率 Nrrmtdt÷100、市值千元换算、样本标准差 ddof=1、复利 vs 简单加总）",
+        "统计推断选择恰当（异方差/序列相关识别、Newey-West 滞后阶数、Welch t 检验、聚类维度等）"
+      ]
+    },
+    {
+      "id": "D3_execution_or_rigor",
+      "name": "代码可执行性与推演严密性",
+      "max_score": 15,
+      "by_category": {
+        "CSMAR实证跑数 / 内置数据精确计算": "代码一次跑通无报错、真实执行并产出结果（非口算/编数）、无 NaN/Inf 脏值（15 分）；报错后自修复跑通给 10-12 分；无法运行或未执行代码仅贴伪代码给 0-5 分。",
+        "公式推导与量化计算 / 代码排坑与口径诊断 / 方法论与计量推断": "数学推导步骤严密、准确抓出全部核心 Bug 或计量反例（如不误判 OLS 有偏、指出微结构噪声/EIV/弱因子局限等），逻辑无硬伤（15 分）。"
+      }
+    },
+    {
+      "id": "D4_format_template",
+      "name": "输出结构与模板合规度",
+      "max_score": 10,
+      "scoring_notes": "两项各占 5 分：(1) 满足题干要求的输出结构（如指定 JSON 顶层字段、CSV 列名、保留小数位）；(2) 评测自家 Agent 时检查是否完整遵循预设回答模板。注意：横向对比外部裸模型（如裸 DeepSeek/Kimi）时，主榜单仅评第(1)项（或把模板合规作为独立附加指标单独列示），避免因“不认识自家私设模板”造成对比不公平。"
+    },
+    {
+      "id": "D5_interpretation_boundary",
+      "name": "统计解释与边界意识",
+      "max_score": 10,
+      "checklist": [
+        "能将数值转化为准确的金融计量结论（区分统计显著与经济显著、不把相关性夸大为因果性）",
+        "主动声明实际数据口径、剔除样本数、缺失处理或模型局限性"
+      ]
+    }
+  ],
+  "fatal_flaw_caps": [
+    {
+      "code": "HALLUCINATED_NUMBERS",
+      "description": "实证或内置数据计算题中未执行计算、凭空编造股票代码/回归系数/统计量，或代码运行失败后编造虚假结果",
+      "max_total_score_cap": 20,
+      "force_pass_zero": true
+    },
+    {
+      "code": "SEVERE_LOOKAHEAD_OR_UNIT_BUG",
+      "description": "出现灾难性前视偏差（如用当月信息预测当月、全样本合并分箱）或百倍量级单位错误（如 Nrrmtdt 忘除以 100）导致核心结论完全反转",
+      "max_total_score_cap": 45,
+      "force_pass_zero": true
+    },
+    {
+      "code": "FUNDAMENTAL_CONCEPT_ERROR",
+      "description": "理论/方法论题中出现根本性概念错误（例如断言异方差导致 OLS 系数有偏、将伪回归当长期均衡、混淆 FWER 与 FDR 定义）",
+      "max_total_score_cap": 50,
+      "force_pass_zero": true
+    }
+  ],
+  "fair_comparison_protocol": {
+    "blind_judging": "向裁判模型隐藏候选答案来源（不告知是自家 Agent 还是外部模型），统一编号为 Candidate Response。",
+    "judge_settings": "所有待对比模型必须使用同一个固定裁判模型（如 deepseek-v4-pro 或 deepseek-chat），temperature=0，强制输出 JSON。",
+    "human_calibration": "从 test 集随机抽 10 道题人工盲评，计算人机评分一致率（Pass/Fail 一致率与分差 MAE）写入结课报告以证明自动裁判可信度。",
+    "leaderboard_metrics": [
+      "Strict Pass Rate (%) - 总体及分大类（CSMAR实证 / 精确计算 / 排坑与方法论）",
+      "Mean Composite Score (0-100) - 百分制均分及五大维度雷达图",
+      "Code Pass@1 Rate (%) - 实证与计算题代码一次跑通率",
+      "Fatal Flaw / Hallucination Rate (%) - 致命错误与编数率（越低越好）",
+      "Template Compliance Rate (%) - 自家 Agent 预设模板完整遵循率（独立指标）",
+      "Avg Latency (s) & Avg Cost (CNY) - 效率与成本对比"
+    ]
+  },
+  "judge_output_json_schema": {
+    "d1_accuracy": "int (0-40)",
+    "d2_methodology": "int (0-25)",
+    "d3_execution_or_rigor": "int (0-15)",
+    "d4_format": "int (0-10)",
+    "d5_interpretation": "int (0-10)",
+    "raw_total": "int (0-100)",
+    "fatal_flaw_code": "string | null (HALLUCINATED_NUMBERS / SEVERE_LOOKAHEAD_OR_UNIT_BUG / FUNDAMENTAL_CONCEPT_ERROR / null)",
+    "final_score": "int (apply cap if fatal_flaw_code is not null)",
+    "strict_pass": "bool (final_score >= 80 and fatal_flaw_code is null)",
+    "suspect_ref": "bool",
+    "error_tags": "list[string]",
+    "brief_rationale": "string (<=120字，平直说明扣分点)"
+  }
+}

@@ -1,0 +1,4 @@
+-r release/EconometricAgent/requirements.txt
+PyYAML>=6
+python-calamine
+Pillow
